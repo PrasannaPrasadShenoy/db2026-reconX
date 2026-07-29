@@ -17,14 +17,18 @@ public class InstrumentService {
 
     private final InstrumentRepository repo;
 
-    public InstrumentService(InstrumentRepository repo) { this.repo = repo; }
+    public InstrumentService(InstrumentRepository repo) {
+        this.repo = repo;
+    }
 
-    @Cacheable("instruments")
+    @Cacheable(value = "instruments", key = "#symbol")
     public Instrument findBySymbol(String symbol) {
-        // TODO(TICKET-ADV081): return repo.findBySymbol(symbol)
-        //   .orElseThrow(() -> new InvalidTradeException("Unknown instrument symbol: " + symbol)).
-        //   The @Cacheable annotation above is what makes the second call cheap —
-        //   verify the cache hit-rate via /actuator/caches once you wire this up.
-        throw new UnsupportedOperationException("TICKET-ADV081");
+
+        return repo.findBySymbol(symbol)
+                .orElseThrow(
+                        () -> new InvalidTradeException(
+                                "Unknown instrument symbol: " + symbol
+                        )
+                );
     }
 }
