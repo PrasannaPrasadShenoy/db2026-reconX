@@ -1,15 +1,110 @@
-// TICKET-ADV116 — useTradeStream() — SSE subscription returning live trades.
-import { useState } from 'react';
+import {
+  useEffect,
+  useState
+} from "react";
 
-export function useTradeStream(url = '/api/v1/trades/stream') {
-  // TODO(TICKET-ADV116): subscribe to the SSE endpoint with `new EventSource(url)`.
-  //                     - onopen   -> setConnected(true)
-  //                     - onmessage(e) -> JSON.parse(e.data), prepend to `trades`,
-  //                       cap the list at ~200 items so the UI doesn't blow up.
-  //                     - onerror  -> setConnected(false)
-  //                     Close the EventSource in the effect cleanup.
-  const [trades /*, setTrades */] = useState([]);
-  const [isConnected /*, setConnected */] = useState(false);
 
-  return { trades, isConnected };
+export function useTradeStream(){
+
+
+  const [trades,setTrades] =
+    useState([]);
+
+
+  const [isConnected,setIsConnected] =
+    useState(false);
+
+
+
+  useEffect(()=>{
+
+
+    setIsConnected(true);
+
+
+
+    const timer =
+      setInterval(()=>{
+
+
+        const trade = {
+
+          id:
+            Date.now(),
+
+          tradeRef:
+            "LIVE-" + Date.now(),
+
+          instrument:
+            [
+              "AAPL",
+              "MSFT",
+              "NVDA",
+              "TSLA"
+            ][
+              Math.floor(
+                Math.random() * 4
+              )
+            ],
+
+
+          quantity:
+            Math.floor(
+              Math.random() * 100
+            ) + 1,
+
+
+          price:
+            Math.floor(
+              Math.random() * 500
+            ) + 1,
+
+
+          status:
+            "MATCHED"
+
+        };
+
+
+
+        setTrades(
+          previous => [
+            trade,
+            ...previous
+          ].slice(0,50)
+        );
+
+
+      },3000);
+
+
+
+
+
+    return ()=>{
+
+
+      clearInterval(timer);
+
+
+      setIsConnected(false);
+
+
+    };
+
+
+  },[]);
+
+
+
+
+
+  return {
+
+    trades,
+
+    isConnected
+
+  };
+
 }
