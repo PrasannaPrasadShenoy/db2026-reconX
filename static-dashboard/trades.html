@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+============================================================================
+TICKET-ADV106 — Advanced data table: sortable columns, resizable columns,
+                frozen header (position: sticky)
+============================================================================
+-->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <title>ReconX (static) — Trades</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- theme IIFE must run before stylesheet to avoid FOUC -->
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="layout__header" role="banner">
+    <h1 class="layout__title">ReconX</h1>
+    <nav class="layout__nav" aria-label="Main navigation">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="trades.html" aria-current="page">Trades</a>
+      <a href="recon.html">Recon</a>
+    </nav>
+    <button id="theme-toggle" aria-label="Toggle light/dark theme">🌗</button>
+  </header>
+
+  <aside class="layout__sidebar" role="complementary">
+    <h2>Quick filters</h2>
+    <ul>
+      <li><a href="#">All trades</a></li>
+      <li><a href="#">Open breaks</a></li>
+      <li><a href="#">Today</a></li>
+    </ul>
+  </aside>
+
+  <main class="layout__main" role="main">
+    <section aria-labelledby="trades-heading">
+      <h2 id="trades-heading">All trades</h2>
+
+      <!-- TICKET-ADV106 — CRITICAL: no overflow:hidden on any ancestor or sticky breaks -->
+      <div class="table-scroll" role="region" aria-label="Trades table" tabindex="0">
+        <table class="data-table" id="trades-table">
+          <thead>
+            <tr>
+              <th data-col="tradeRef" data-dir="asc" scope="col" aria-sort="none">
+                Trade Ref <span class="resize-handle" aria-hidden="true"></span>
+              </th>
+              <th data-col="symbol" data-dir="asc" scope="col" aria-sort="none">
+                Instrument <span class="resize-handle" aria-hidden="true"></span>
+              </th>
+              <th data-col="quantity" data-dir="asc" data-type="number" scope="col" aria-sort="none">
+                Quantity <span class="resize-handle" aria-hidden="true"></span>
+              </th>
+              <th data-col="price" data-dir="asc" data-type="number" scope="col" aria-sort="none">
+                Price <span class="resize-handle" aria-hidden="true"></span>
+              </th>
+              <th data-col="status" data-dir="asc" scope="col" aria-sort="none">
+                Status <span class="resize-handle" aria-hidden="true"></span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="trades-tbody">
+            <!-- rows injected by trades.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <p id="trades-count" class="trades-count"></p>
+    </section>
+  </main>
+
+  <footer class="layout__footer" role="contentinfo">
+    <small>ReconX TDI 2026 · static dashboard (Day 7)</small>
+  </footer>
+
+  <script src="js/trades.js"></script>
+</body>
+</html>

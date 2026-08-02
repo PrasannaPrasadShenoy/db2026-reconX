@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+============================================================================
+Recon page — trigger a recon run, view breaks, resolve breaks
+API: POST /api/v1/recon/run  ·  GET /api/v1/recon/jobs/{id}/results
+     PUT /api/v1/recon/results/{id}/resolve
+============================================================================
+-->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <title>ReconX (static) — Recon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="layout__header" role="banner">
+    <h1 class="layout__title">ReconX</h1>
+    <nav class="layout__nav" aria-label="Main navigation">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="trades.html">Trades</a>
+      <a href="recon.html" aria-current="page">Recon</a>
+    </nav>
+    <button id="theme-toggle" aria-label="Toggle light/dark theme">🌗</button>
+  </header>
+
+  <aside class="layout__sidebar" role="complementary">
+    <h2>Quick filters</h2>
+    <ul>
+      <li><a href="#">All trades</a></li>
+      <li><a href="#">Open breaks</a></li>
+      <li><a href="#">Today</a></li>
+    </ul>
+  </aside>
+
+  <main class="layout__main" role="main">
+
+    <!-- Run recon form -->
+    <section aria-labelledby="run-heading">
+      <h2 id="run-heading">Run Reconciliation</h2>
+      <form id="recon-form" class="recon-form" novalidate>
+        <div class="form-row">
+          <label class="form-label" for="from-date">From</label>
+          <input class="form-input" type="date" id="from-date" name="from" required />
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="to-date">To</label>
+          <input class="form-input" type="date" id="to-date" name="to" required />
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="counterparty">Counterparty ID <span class="optional">(optional)</span></label>
+          <input class="form-input" type="number" id="counterparty" name="counterpartyId" min="1" placeholder="e.g. 42" />
+        </div>
+        <div class="form-row form-row--actions">
+          <button type="submit" id="run-btn" class="btn btn--primary">Run Recon</button>
+        </div>
+      </form>
+
+      <!-- inline status banner -->
+      <div id="job-banner" class="job-banner" hidden>
+        <span id="job-label"></span>
+        <span id="job-id" class="job-id"></span>
+        <span id="job-status-badge" class="status-badge"></span>
+      </div>
+    </section>
+
+    <!-- Results table (shown after a run) -->
+    <section id="results-section" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading">Recon Breaks</h2>
+      <p id="results-count" class="trades-count"></p>
+
+      <div class="table-scroll" role="region" aria-label="Recon breaks table" tabindex="0">
+        <table class="data-table" id="breaks-table">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Trade ID</th>
+              <th scope="col">Discrepancy Type</th>
+              <th scope="col">Status</th>
+              <th scope="col">Detected At</th>
+              <th scope="col">Resolved At</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="breaks-tbody">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Resolve modal -->
+    <div id="resolve-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal">
+        <h3 id="modal-title">Resolve Break</h3>
+        <p id="modal-break-info" class="modal-break-info"></p>
+        <label class="form-label" for="resolve-note">Resolution note</label>
+        <textarea id="resolve-note" class="form-input form-textarea" rows="3" placeholder="Describe how the break was resolved…"></textarea>
+        <div class="modal-actions">
+          <button id="confirm-resolve" class="btn btn--primary">Confirm Resolve</button>
+          <button id="cancel-resolve" class="btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="layout__footer" role="contentinfo">
+    <small>ReconX TDI 2026 · static dashboard (Day 7)</small>
+  </footer>
+
+  <script src="js/recon.js"></script>
+</body>
+</html>
