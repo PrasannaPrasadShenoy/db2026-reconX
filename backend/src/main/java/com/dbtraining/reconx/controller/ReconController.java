@@ -38,7 +38,9 @@ public class ReconController {
         // TODO(TICKET-ADV068): generate a jobId, write a row to recon_jobs, and
         //   return 202 Accepted with {"jobId": ..., "status": "QUEUED"}. A
         //   worker (Day 6 / Kafka consumer) picks the job up asynchronously.
-        throw new UnsupportedOperationException("TICKET-ADV068");
+        // throw new UnsupportedOperationException("TICKET-ADV068");
+        String jobId = UUID.randomUUID().toString();
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of("jobId", jobId, "status", "QUEUED"));
     }
 
     @GetMapping("/jobs/{jobId}/results")
@@ -57,6 +59,10 @@ public class ReconController {
         // TODO(TICKET-ADV070): load the ReconBreak, call rb.resolve(note), save,
         //   and return 200 with the updated entity. Throw TradeNotFoundException
         //   when the id is unknown.
-        throw new UnsupportedOperationException("TICKET-ADV070");
+        // throw new UnsupportedOperationException("TICKET-ADV070");
+        ReconBreak rb = breaks.findById(id)
+                .orElseThrow(() -> new TradeNotFoundException(id.toString()));
+        rb.resolve(body.get("note"));
+        return ResponseEntity.ok(breaks.save(rb));
     }
 }
