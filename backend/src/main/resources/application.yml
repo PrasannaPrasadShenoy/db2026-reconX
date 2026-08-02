@@ -34,7 +34,7 @@ spring:
   cache:
     cache-names: instruments,counterparties
     caffeine:
-      spec: maximumSize=500,expireAfterWrite=5m
+      spec: maximumSize=500,expireAfterWrite=5m,recordStats
 
   # ADV128 — Kafka producer/consumer defaults. Topics are created at startup
   # by KafkaTopicsConfig (see com.dbtraining.reconx.kafka.KafkaTopicsConfig).
@@ -69,7 +69,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus,env,loggers
+        include: health,info,metrics,prometheus,env,loggers,caches
       base-path: /actuator
   endpoint:
     health:
