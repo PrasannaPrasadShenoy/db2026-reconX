@@ -26,6 +26,10 @@ spring:
     listener:
       missing-topics-fatal: false   # don't blow up if Kafka isn't running locally
 
+server:
+  error:
+    include-message: always
+
 logging:
   level:
     com.dbtraining.reconx: DEBUG
