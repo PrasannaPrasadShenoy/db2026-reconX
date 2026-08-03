@@ -45,9 +45,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
+        // Accept token from Authorization header OR ?token= query param (needed for EventSource/SSE).
         String header = req.getHeader("Authorization");
+        String rawToken = null;
         if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7);
+            rawToken = header.substring(7);
+        } else {
+            String queryToken = req.getParameter("token");
+            if (queryToken != null && !queryToken.isBlank()) {
+                rawToken = queryToken;
+            }
+        }
+        if (rawToken != null) {
+            String token = rawToken;
             try {
                 Claims claims = provider.parse(token);
                 String email = claims.getSubject();

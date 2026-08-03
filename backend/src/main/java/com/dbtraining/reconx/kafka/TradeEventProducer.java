@@ -45,6 +45,7 @@ public class TradeEventProducer {
     }
 
     public void publish(TradeEvent event) {
-        throw new UnsupportedOperationException("TICKET-ADV129");
+        log.debug("Kafka not wired yet (TICKET-ADV129) — dropping event ref={} type={}",
+                event.tradeRef(), event.eventType());
     }
 }

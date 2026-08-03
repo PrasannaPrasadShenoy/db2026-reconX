@@ -1,5 +1,6 @@
 package com.dbtraining.reconx.service;
 
+import com.dbtraining.reconx.dto.TradeMapper;
 import com.dbtraining.reconx.dto.TradeRequest;
 import com.dbtraining.reconx.exception.DuplicateTradeRefException;
 import com.dbtraining.reconx.exception.TradeNotFoundException;
@@ -42,17 +43,23 @@ public class TradeService {
     private final InstrumentRepository instRepo;
     private final TradeEventProducer events;
     private final TradeMetrics metrics;
+    private final TradeStreamBroadcaster broadcaster;
+    private final TradeMapper mapper;
 
     public TradeService(TradeRepository tradeRepo,
                         CounterpartyRepository cpRepo,
                         InstrumentRepository instRepo,
                         TradeEventProducer events,
-                        TradeMetrics metrics) {
+                        TradeMetrics metrics,
+                        TradeStreamBroadcaster broadcaster,
+                        TradeMapper mapper) {
         this.tradeRepo = tradeRepo;
         this.cpRepo = cpRepo;
         this.instRepo = instRepo;
         this.events = events;
         this.metrics = metrics;
+        this.broadcaster = broadcaster;
+        this.mapper = mapper;
     }
 
     public Trade create(TradeRequest req, String actor) {
@@ -81,6 +88,7 @@ public class TradeService {
         events.publish(new TradeEvent(UUID.randomUUID(), saved.getTradeRef(),
                 TradeEvent.EventType.TRADE_CREATED, Instant.now(), actor,
                 null, "status=PENDING"));
+        broadcaster.broadcast(mapper.toResponse(saved));
         return saved;
     }
 
@@ -99,6 +107,7 @@ public class TradeService {
         events.publish(new TradeEvent(UUID.randomUUID(), saved.getTradeRef(),
                 TradeEvent.EventType.TRADE_UPDATED, Instant.now(), actor,
                 before, "qty=" + saved.getQuantity() + ",price=" + saved.getPrice()));
+        broadcaster.broadcast(mapper.toResponse(saved));
         return saved;
     }
 
@@ -112,6 +121,7 @@ public class TradeService {
         events.publish(new TradeEvent(UUID.randomUUID(), saved.getTradeRef(),
                 TradeEvent.EventType.TRADE_UPDATED, Instant.now(), actor,
                 before, "status=" + status));
+        broadcaster.broadcast(mapper.toResponse(saved));
         return saved;
     }
 
